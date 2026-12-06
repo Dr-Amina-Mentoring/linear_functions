@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fonctions affines – Linear functions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient tutor, friendly and clear, bilingual.
+   IDEA: a French school notebook (cahier à petits carreaux) with its red margin.
+   PICTURE: a live graph-paper repère the student drags and clicks on.
+   COLOUR and TYPE: paper white, Seyès blue grid, fountain-pen blue, margin red, highlighter yellow; Kalam headings, Nunito Sans text.
+   LAYOUT: one band per method, graph left and steps right, stacked under 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#fdfdfa,#131729);--ink:light-dark(#1b2140,#e6e9f7);--mut:light-dark(#5a6283,#9aa3c7);--grid:light-dark(#cdd9f2,#2a3358);--pen:light-dark(#1f4fc4,#8fb0ff);--red:light-dark(#cf2f45,#ff7486);--grn:light-dark(#18804a,#62d69a);--hl:light-dark(#ffe45c,#5c4f0a);--card:light-dark(#fff,#1b2038);--soft:light-dark(#f0f4fc,#1c2342);--line:light-dark(#d8deee,#2c3458)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kalam,"Comic Sans MS",cursive;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px);color:var(--pen)}h3{font-size:22px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+body[data-lang=fr] .en,body[data-lang=en] .fr{display:none!important}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.v,.g{position:relative;border-bottom:2px dotted var(--pen);cursor:help;font-weight:inherit;border-radius:2px}
+.v:hover,.g:hover,.v.on,.g.on{background:var(--hl)}
+.v:hover::after,.g:hover::after,.v.on::after,.g.on::after{content:attr(data-t);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:var(--ink);color:var(--bg);font:600 14px/1.3 "Nunito Sans",sans-serif;padding:5px 9px;border-radius:7px;white-space:nowrap;z-index:20;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-lang="fr">
+
+<style>
+.top{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{font:700 20px Kalam,cursive;color:var(--pen)}
+.nav{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}.nav a{color:var(--ink);text-decoration:none;font-weight:600}.nav a:hover{color:var(--pen)}
+.lg{display:flex;border:2px solid var(--pen);border-radius:99px;overflow:hidden}
+.lg button{border:0;background:none;color:var(--pen);font-weight:800;padding:8px 16px;min-height:40px}
+.lg button[aria-pressed=true]{background:var(--pen);color:var(--bg)}
+</style>
+<div class="top">
+  <span class="brand">Maths · <span class="fr">en français</span><span class="en">in French</span></span>
+  <nav class="nav">
+    <a href="#m1"><span class="fr">Méthode 1</span><span class="en">Method 1</span></a>
+    <a href="#m2"><span class="fr">Méthode 2</span><span class="en">Method 2</span></a>
+    <a href="#m3"><span class="fr">Méthode 3</span><span class="en">Method 3</span></a>
+    <a href="#voc"><span class="fr">Vocabulaire</span><span class="en">Vocabulary</span></a>
+  </nav>
+  <div class="lg" role="group" aria-label="Langue / Language"><button data-l="fr" aria-pressed="true">FR</button><button data-l="en" aria-pressed="false">EN</button></div>
+</div>
+
+<style>
+.hero{background:var(--soft)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lead{font-size:18px;max-width:60ch;background:var(--bg);padding:2px 0}
+.key{margin-top:18px;background:var(--card);border:2px solid var(--pen);border-radius:12px;padding:14px 18px;max-width:520px}
+.key .big{font:700 30px Kalam,cursive;color:var(--pen)}
+.sheet{background:var(--card);border-radius:12px;box-shadow:0 2px 0 var(--line),0 12px 30px -18px #0006;padding:20px 22px;border-left:4px solid var(--red)}
+.sheet p{margin:.35em 0}.sheet .t{font-weight:800;font-size:19px}.sheet .s{font-weight:800;font-style:italic}
+.fns{font-family:Kalam,cursive;font-size:20px;color:var(--pen);display:flex;flex-wrap:wrap;gap:4px 22px;margin:.4em 0 .8em!important}
+.small{font-size:14px;color:var(--mut)}
+@media(max-width:820px){.hgrid{grid-template-columns:1fr}}
+</style>
+<header class="band hero">
+  <div class="wrap hgrid">
+    <div>
+      <h1><span class="fr">Représenter une fonction affine</span><span class="en">Graphing a linear function</span></h1>
+      <p class="lead fr">Trois méthodes, beaucoup d'exercices. Si tu te trompes, une petite question t'aide. <b>Survole</b> (ou touche) les mots soulignés pour voir la traduction anglaise ; <b>clique</b> pour entendre la prononciation.</p>
+      <p class="lead en">Three methods, lots of exercises. If you make a mistake, a quick question helps you out. <b>Hover</b> (or tap) the underlined words to see the French; <b>click</b> to hear how it is pronounced. Switch to FR at the top right to read the whole lesson in French.</p>
+      <div class="key">
+        <div class="big">f(x) = ax + b</div>
+        <p class="fr" style="margin:.3em 0 0">a = <b data-k="coefdir"></b> &nbsp;·&nbsp; b = <b data-k="ordorig"></b></p>
+        <p class="en" style="margin:.3em 0 0">a = <b data-k="coefdir"></b> &nbsp;·&nbsp; b = <b data-k="ordorig"></b>. In the US you write y = mx + b: French <i>a</i> is your <i>m</i>.</p>
+      </div>
+    </div>
+    <div class="sheet" aria-label="Énoncé">
+      <p class="small"><span class="fr">L'énoncé (survole chaque mot)</span><span class="en">The exercise (hover each word)</span></p>
+      <p class="t">2- <span class="g" data-t="Graphing">Représentation</span> <span class="g" data-t="of a function">d'une fonction</span></p>
+      <p class="s">a- <span class="g" data-t="By looking for">En recherchant</span> <span class="g" data-t="some points">des points</span> <span class="g" data-t="of the line">de la droite</span></p>
+      <p><span class="g" data-t="In">Dans</span> <span class="g" data-t="the coordinate grid">le repère</span> (O, I, J) <span class="g" data-t="draw / graph">représenter</span> <span class="g" data-t="the functions">les fonctions</span> f, g, h <span class="g" data-t="and">et</span> k <span class="g" data-t="defined by">définies par</span> :</p>
+      <p class="fns"><span>f(x) = 3x − 2</span><span>g(x) = −4x</span><span>h(x) = 0,5x + 5,5</span><span>k(x) = −⅔x − 3</span></p>
+      <p class="s">b- <span class="g" data-t="Using">En utilisant</span> <span class="g" data-t="the slope">le coefficient directeur</span> <span class="g" data-t="and">et</span> <span class="g" data-t="the y-intercept">l'ordonnée à l'origine</span></p>
+      <p><span class="g" data-t="In">Dans</span> <span class="g" data-t="the coordinate grid">le repère</span> (O, I, J) <span class="g" data-t="draw / graph">représenter</span> <span class="g" data-t="the functions">les fonctions</span> l, m, n <span class="g" data-t="and">et</span> p <span class="g" data-t="defined by">définies par</span> :</p>
+      <p class="fns"><span>l(x) = −3x + 2</span><span>m(x) = 4x</span><span>n(x) = −0,5x − 6</span><span>p(x) = −x + 6</span></p>
+    </div>
+  </div>
+</header>
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:14px}
+.gwrap{background:var(--card);border-radius:12px;border:1px solid var(--line);padding:6px;position:sticky;top:76px}
+.gr{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.gl{stroke:var(--grid);stroke-width:1}
+.ax{color:var(--ink)}.ax line{stroke-width:1.8}
+g.ax line,g.vc line,g.lx line,g.ly line{stroke:currentColor}g.ax polygon,g.vc polygon,g.lx polygon,g.ly polygon{fill:currentColor}
+.vc{color:var(--pen)}.vc line{stroke-width:2.5;stroke-dasharray:7 5}
+.lx{color:var(--grn)}.ly{color:var(--red)}.lx line,.ly line{stroke-width:3.5}
+.ln{stroke:var(--pen);stroke-width:3;opacity:.85}
+.tk{font:600 12px "Nunito Sans",sans-serif;fill:var(--mut);text-anchor:middle}
+.lb,.pl{font:800 15px "Nunito Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lt{font:800 16px "Nunito Sans",sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:5px}
+.lt.gx{fill:var(--grn)}.lt.gy{fill:var(--red)}.fnl{font:700 18px Kalam,cursive;fill:var(--pen)}
+.pt{stroke:var(--card);stroke-width:2.5}.pa{fill:var(--red)}.pb{fill:var(--pen)}.pc{fill:var(--grn)}.px{fill:var(--mut);opacity:.6}
+.hit{fill:transparent;cursor:grab;touch-action:none}.hit:hover{fill:color-mix(in srgb,var(--pen) 18%,transparent)}
+.clk{cursor:crosshair}
+.ph{min-height:220px;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mut);font-size:16px;background:repeating-linear-gradient(135deg,var(--soft) 0 12px,transparent 12px 24px);border-radius:8px}
+.ph b{display:block;font:700 26px Kalam,cursive;color:var(--pen);margin-bottom:6px}
+.gx{color:var(--grn);font-weight:800}.gy{color:var(--red);font-weight:800}
+.intro{max-width:70ch;margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.tab{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:700}
+.tab[aria-pressed=true]{border-color:var(--pen);background:var(--pen);color:var(--bg)}
+.btn{border:0;background:var(--pen);color:var(--bg);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:800}
+.btn.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.btn.q{width:44px;padding:0;font-size:20px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.exh{display:flex;justify-content:space-between;align-items:center;font:700 20px Kalam,cursive;margin-bottom:6px}
+.score{background:color-mix(in srgb,var(--grn) 16%,var(--card));color:var(--grn);border-radius:99px;padding:2px 14px;font:800 16px "Nunito Sans",sans-serif}
+.task{font-size:19px;margin:0 0 12px}
+.stp{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.stp.lock{opacity:.4;pointer-events:none}.stp.done{border-color:var(--grn)}.stp.now{border-color:var(--pen)}
+.stp h4{margin:0 0 4px;font:800 17px "Nunito Sans",sans-serif}
+.stp.done h4::after{content:" ✓";color:var(--grn)}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--pen);color:var(--bg);display:grid;place-items:center;font:700 16px Kalam,cursive}
+.steps li.dim{opacity:.4}.steps li.now{border:2px solid var(--pen)}
+.m{font-size:18px;margin-top:6px;line-height:1.9}
+.fn{font:700 26px Kalam,cursive;color:var(--pen);white-space:nowrap}
+.fx{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;font-size:.92em;margin:0 2px}
+.fx>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.vec{position:relative;display:inline-block}.vec::after{content:"";position:absolute;left:1px;right:1px;top:-2px;border-top:2px solid currentColor}.vec::before{content:"";position:absolute;right:0;top:-5px;border:4px solid transparent;border-left:7px solid currentColor;border-right:0;transform:translateX(3px)}
+.cv{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.35;padding:2px 10px;margin:0 2px;position:relative;white-space:nowrap;gap:2px}
+.cv::before,.cv::after{content:"";position:absolute;top:0;bottom:0;width:7px;border:2px solid currentColor}
+.cv::before{left:0;border-right:0;border-radius:10px 0 0 10px}.cv::after{right:0;border-left:0;border-radius:0 10px 10px 0}
+.cvrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px}
+.warn{background:color-mix(in srgb,var(--red) 12%,var(--card));border-left:4px solid var(--red);padding:10px 14px;border-radius:8px;margin:8px 0}
+.ok{background:color-mix(in srgb,var(--grn) 14%,var(--card));border-left:4px solid var(--grn);padding:10px 14px;border-radius:8px;margin:8px 0}
+details.how{margin-top:16px;background:var(--soft);border-radius:12px;padding:10px 16px}
+details.how summary{cursor:pointer;font-weight:800;min-height:32px}
+.inp{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:20px}
+input.n{font:600 18px "Nunito Sans",sans-serif;width:84px;padding:6px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);text-align:center;min-height:44px}
+input.n:disabled{background:var(--soft)}
+.tv{border-collapse:collapse;margin:8px 0;background:var(--card)}
+.tv th,.tv td{border:2px solid var(--line);padding:6px 10px;text-align:center;font-size:18px}
+.tv th{background:var(--soft);font-family:Kalam,cursive;font-size:20px}
+input.good{border-color:var(--grn)!important;background:color-mix(in srgb,var(--grn) 12%,var(--card))!important}
+input.bad{border-color:var(--red)!important}
+.alt-band{background:var(--soft)}.alt-band .stp,.alt-band .tv{background:var(--card)}
+.pop{position:fixed;inset:0;background:#0b10208c;display:grid;place-items:center;z-index:60;padding:16px}
+.pop[hidden]{display:none}
+.pcard{background:var(--card);color:var(--ink);border-radius:16px;max-width:480px;width:100%;padding:20px 22px;box-shadow:0 20px 60px -20px #000a;border-top:8px solid var(--hl);animation:popin .22s ease-out;max-height:90vh;overflow:auto}
+@keyframes popin{from{transform:scale(.92);opacity:0}}
+.pcard h3{margin:0 0 6px;color:var(--pen)}
+.pq{font-size:18px;margin:0 0 12px}
+.popt{display:grid;gap:8px}
+.popt button{text-align:left;border:2px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:46px;font-weight:700;font-size:17px}
+.popt button:hover:not(:disabled){border-color:var(--pen)}
+.popt button.right{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 15%,var(--card))}
+.popt button.wrong{border-color:var(--red);opacity:.55}
+.pfoot{display:flex;justify-content:space-between;gap:8px;margin-top:12px;align-items:center}
+@media(max-width:760px){.lab{grid-template-columns:1fr}.gwrap{position:static;max-width:460px;margin:0 auto;width:100%}}
+</style>
+
+<section class="band" id="m1">
+  <div class="wrap">
+    <h2><span class="fr">Méthode 1 : deux points → la fonction</span><span class="en">Method 1: two points → the function</span></h2>
+    <p class="intro fr">Tu connais deux <b data-k="point"></b>s A et B. Avec le <b data-k="vecteur"></b> <span class="vec">AB</span>, trouve a, puis b.</p>
+    <p class="intro en">You know two <b data-k="point"></b>s A and B. Use the <b data-k="vecteur"></b> <span class="vec">AB</span> to find a, then b.</p>
+    <div class="tabs" id="mode1">
+      <button class="tab" data-m="pr" aria-pressed="true"><span class="fr">S'entraîner</span><span class="en">Practise</span></button>
+      <button class="tab" data-m="ex" aria-pressed="false"><span class="fr">Explorer (fais glisser A et B)</span><span class="en">Explore (drag A and B)</span></button>
+    </div>
+    <div class="lab">
+      <div class="gwrap"><div class="ph" id="g1ph" hidden></div><svg class="gr" id="g1" role="img" aria-label="Repère avec les points A et B"></svg></div>
+      <div id="p1"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt-band" id="m2">
+  <div class="wrap">
+    <h2><span class="fr">Méthode 2 : un tableau de valeurs (partie a)</span><span class="en">Method 2: a table of values (part a)</span></h2>
+    <p class="intro fr"><b data-k="calculer"></b> les valeurs, puis <b data-k="placer"></b> les points sur le <b data-k="repere"></b>.</p>
+    <p class="intro en"><b data-k="calculer"></b> the values, then <b data-k="placer"></b> the points on the <b data-k="repere"></b>.</p>
+    <div class="lab">
+      <div class="gwrap"><svg class="gr" id="g2" role="img" aria-label="Repère"></svg></div>
+      <div id="p2"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="m3">
+  <div class="wrap">
+    <h2><span class="fr">Méthode 3 : coefficient directeur et ordonnée à l'origine (partie b)</span><span class="en">Method 3: slope and y-intercept (part b)</span></h2>
+    <p class="intro fr">Lis a et b, place b sur l'<b data-k="axe_ord"></b>, puis 1 <b data-k="carreau"></b> <b data-k="droite_dir"></b> et a carreaux en haut ou en bas.</p>
+    <p class="intro en">Read a and b, plot b on the <b data-k="axe_ord"></b>, then 1 <b data-k="carreau"></b> <b data-k="droite_dir"></b> and a squares up or down.</p>
+    <div class="tabs" id="mode3">
+      <button class="tab" data-m="pr" aria-pressed="true"><span class="fr">S'entraîner</span><span class="en">Practise</span></button>
+      <button class="tab" data-m="demo" aria-pressed="false"><span class="fr">Voir un exemple</span><span class="en">Watch an example</span></button>
+    </div>
+    <div class="lab">
+      <div class="gwrap"><svg class="gr" id="g3" role="img" aria-label="Repère"></svg></div>
+      <div id="p3"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
+.vc2{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:64px;color:var(--ink)}
+.vc2:hover{border-color:var(--pen)}
+.vf{font:700 20px Kalam,cursive;color:var(--pen)}.ve{font-size:15px;color:var(--mut)}
+</style>
+<section class="band alt-band" id="voc">
+  <div class="wrap">
+    <h2><span class="fr">Vocabulaire</span><span class="en">Vocabulary</span></h2>
+    <p class="intro fr">Clique sur une carte pour entendre le mot. Attention : « droite » veut dire <i>a straight line</i>, mais « à droite » veut dire <i>to the right</i> !</p>
+    <p class="intro en">Click a card to hear the word. Watch out: « droite » means <i>a straight line</i>, but « à droite » means <i>to the right</i>!</p>
+    <div class="vgrid" id="vgrid"></div>
+  </div>
+</section>
+
+<div class="pop" id="pop" hidden>
+  <div class="pcard" role="dialog" aria-modal="true" aria-labelledby="ph">
+    <h3 id="ph"></h3>
+    <p class="pq" id="pq"></p>
+    <div class="popt" id="popt"></div>
+    <div id="pfb"></div>
+    <div class="pfoot"><button class="btn alt" id="pclose"></button><button class="btn" id="pgo" hidden></button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let lang='fr';try{lang=localStorage.getItem('lang-fn')||'fr'}catch(e){}
+const T=(fr,en)=>lang==='fr'?fr:en;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D={fonction:['fonction','function'],affine:['fonction affine','linear function'],droite:['droite','straight line'],point:['point','point'],repere:['repère','coordinate grid'],coord:['coordonnées','coordinates'],abscisse:['abscisse','x-coordinate'],ordonnee:['ordonnée','y-coordinate'],axe_abs:['axe des abscisses','x-axis'],axe_ord:['axe des ordonnées','y-axis'],origine:['origine','origin'],vecteur:['vecteur','vector'],coefdir:['coefficient directeur','slope'],ordorig:["ordonnée à l'origine",'y-intercept'],tableau:['tableau de valeurs','table of values'],calculer:['calculer','calculate'],diviser:['diviser','divide'],remplacer:['remplacer','substitute'],verifier:['vérifier','check'],placer:['placer','plot / place'],relier:['relier','connect'],tracer:['tracer','draw'],representer:['représenter','graph / draw'],carreau:['carreau','square (on the grid)'],droite_dir:['vers la droite','to the right'],monter:['monter','go up'],descendre:['descendre','go down'],positif:['positif','positive'],negatif:['négatif','negative'],aligne:['alignés','lined up'],etape:['étape','step'],astuce:['astuce','tip / trick'],fois:['fois','times'],moins:['moins','minus'],plus:['plus','plus'],egal:['égal','equals'],divise:['divisé par','divided by']};
+const V=(k,ft,et)=>{const d=D[k];const cur=lang==='fr'?(ft||d[0]):(et||d[1]);return `<b class="v" tabindex="0" data-fr="${esc(d[0])}" data-t="${esc(lang==='fr'?d[1]:d[0])}">${cur}</b>`};
+function fillV(){$$('[data-k]').forEach(el=>{const d=D[el.dataset.k];if(!d)return;el.classList.add('v');el.tabIndex=0;el.dataset.fr=d[0];el.textContent=lang==='fr'?d[0]:d[1];el.dataset.t=lang==='fr'?d[1]:d[0]})}
+
+/* numbers & fractions */
+const num=v=>{const r=Math.round(v*100)/100;let s=String(Math.abs(r));if(lang==='fr')s=s.replace('.',',');return (r<0?'−':'')+s};
+const P=v=>v<0?`(${num(v)})`:num(v);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const Fr=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n=n/g+0;d=d/g;return {n,d,v:n/d}};
+const term=f=>{let d=f.d;while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1};
+const fx=f=>f.d===1?num(f.n):term(f)?num(f.v):(f.n<0?'−':'')+`<span class="fx"><span>${Math.abs(f.n)}</span><span>${f.d}</span></span>`;
+const cv=(a,b)=>`<span class="cv"><span>${a}</span><span>${b}</span></span>`;
+const Pf=f=>f.n<0?`(${fx(f)})`:fx(f);
+const mul=(f,g)=>Fr(f.n*g.n,f.d*g.d),sub=(f,g)=>Fr(f.n*g.d-g.n*f.d,f.d*g.d),add=(f,g)=>Fr(f.n*g.d+g.n*f.d,f.d*g.d),neg=f=>Fr(-f.n,f.d);
+const sgn=f=>f.n<0?` − ${fx(Fr(-f.n,f.d))}`:` + ${fx(f)}`;
+const fnStr=(nm,a,b)=>{let s='';if(a.n){s+=(a.d===1&&Math.abs(a.n)===1)?(a.n<0?'−':''):fx(a);s+='x'}if(b.n||!a.n){if(s)s+=sgn(b);else s+=fx(b)}return `<span class="fn">${nm}(x) = ${s}</span>`};
+const parse=s=>{s=String(s).trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');if(!s)return NaN;if(s.includes('/')){const [p,q]=s.split('/');return Number(p)/Number(q)}return Number(s)};
+const near=(u,v)=>Math.abs(u-v)<.006;
+const say=t=>{try{if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fracOpts=(good,bad)=>{const seen=new Set(),out=[];[[good,1],...bad.map(f=>[f,0])].forEach(([f,ok])=>{if(!f||!isFinite(f.v))return;const k=Math.round(f.v*1000);if(seen.has(k))return;seen.add(k);out.push({t:fx(f),ok})});return out};
+const I=n=>Fr(n);
+
+/* pop-up question */
+const pop=$('#pop');let popO=[],popAfter=null;
+function ask(q,opts,title){$('#ph').textContent=title||T('Petite question…','Quick question…');$('#pq').innerHTML=q;$('#pfb').innerHTML='';
+ $('#pclose').textContent=T('Fermer','Close');$('#pgo').textContent=T('Je réessaie','Let me try again');$('#pgo').hidden=true;
+ popO=shuffle(opts.slice());$('#popt').innerHTML=popO.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join('');pop.hidden=false;const f=$('#popt button');if(f)f.focus()}
+$('#popt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const o=popO[+b.dataset.i];
+ if(o.ok){b.classList.add('right');$$('#popt button').forEach(x=>x.disabled=true);$('#pfb').innerHTML=`<p class="ok">${o.fb||T('Oui ! Maintenant, corrige ta réponse.','Yes! Now fix your answer.')}</p>`;$('#pgo').hidden=false;$('#pgo').focus()}
+ else{b.classList.add('wrong');b.disabled=true;$('#pfb').innerHTML=`<p class="warn">${o.fb||T('Pas tout à fait. Essaie une autre réponse !','Not quite. Try another answer!')}</p>`}});
+const closePop=()=>{pop.hidden=true};
+$('#pgo').addEventListener('click',closePop);$('#pclose').addEventListener('click',closePop);
+pop.addEventListener('click',e=>{if(e.target===pop)closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closePop()});
+
+/* graph */
+const S=30,XM=7,YM=8,X=x=>x*S,Y=y=>-y*S;
+const initG=svg=>svg.setAttribute('viewBox',`${-(XM+.5)*S} ${-(YM+.5)*S} ${(2*XM+1)*S} ${(2*YM+1)*S}`);
+function arrow(x1,y1,x2,y2,c){const a=X(x1),b=Y(y1),e=X(x2),f=Y(y2),L=Math.hypot(e-a,f-b)||1,ux=(e-a)/L,uy=(f-b)/L,h=Math.min(11,L*.6),w=h*.55;
+ return `<g class="${c}"><line x1="${a}" y1="${b}" x2="${e-ux*h*.7}" y2="${f-uy*h*.7}"/><polygon points="${e},${f} ${e-ux*h-uy*w},${f-uy*h+ux*w} ${e-ux*h+uy*w},${f-uy*h-ux*w}"/></g>`}
+function grid(){let s='';for(let i=-XM;i<=XM;i++)s+=`<line class="gl" x1="${X(i)}" y1="${Y(-YM-.5)}" x2="${X(i)}" y2="${Y(YM+.5)}"/>`;
+ for(let j=-YM;j<=YM;j++)s+=`<line class="gl" x1="${X(-XM-.5)}" y1="${Y(j)}" x2="${X(XM+.5)}" y2="${Y(j)}"/>`;
+ s+=arrow(-XM-.45,0,XM+.45,0,'ax')+arrow(0,-YM-.45,0,YM+.45,'ax');
+ for(let i=-XM+1;i<XM;i++)if(i&&i%2===0)s+=`<text class="tk" x="${X(i)}" y="${Y(0)+16}">${num(i)}</text>`;
+ for(let j=-YM+1;j<YM;j++)if(j&&j%2===0)s+=`<text class="tk" x="${X(0)-7}" y="${Y(j)+4}" style="text-anchor:end">${num(j)}</text>`;
+ s+=`<text class="lb" x="${X(-.45)}" y="${Y(-.6)}">O</text><text class="lb" x="${X(1)-4}" y="${Y(-.65)}">I</text><text class="lb" x="${X(-.6)}" y="${Y(1)+5}">J</text>`;
+ return s}
+const lineFn=(a,b,c)=>`<line class="${c}" x1="${X(-XM-1)}" y1="${Y(a*(-XM-1)+b)}" x2="${X(XM+1)}" y2="${Y(a*(XM+1)+b)}"/>`;
+const pt=(x,y,lab,c,pos)=>`<circle class="pt ${c}" cx="${X(x)}" cy="${Y(y)}" r="7"/>${lab?`<text class="pl" x="${X(x)+(pos==='l'?-10:10)}" y="${Y(y)+(pos==='b'?24:-10)}" style="text-anchor:${pos==='l'?'end':'start'}">${lab}</text>`:''}`;
+const toM=(svg,e)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return [p.x/S,-p.y/S]};
+const fnLabel=(nm,a,b)=>{for(let x=5;x>=-6;x--){const y=a*x+b;if(Math.abs(y)<YM-1)return `<text class="fnl" x="${X(x)+8}" y="${Y(y)+(a>0?20:-10)}">𝒞${nm}</text>`}return ''};
+const clickRect=()=>`<rect class="clk" x="${-(XM+.5)*S}" y="${-(YM+.5)*S}" width="${(2*XM+1)*S}" height="${(2*YM+1)*S}" fill="transparent"/>`;
+const head=(n,won)=>`<div class="exh"><span>${T('Exercice','Exercise')} ${n}</span><span class="score" title="${T('réussis','solved')}">✓ ${won}</span></div>`;
+const AS=[I(1),I(2),I(3),I(-1),I(-2),I(-3),I(4),I(-4),Fr(1,2),Fr(-1,2),Fr(2,3),Fr(-2,3),Fr(3,2),Fr(-3,2)];
+
+/* ---------- Method 1 ---------- */
+const g1=$('#g1');initG(g1);
+const PRE=[[[0,-2],[2,4]],[[-1,4],[1,-4]],[[-3,4],[1,6]],[[-3,-1],[3,-5]]];
+const s1={showG:false,mode:'pr',n:0,won:0,A:[0,-2],B:[2,4],st:1,in:{u:'',w:'',a:'',b:''},drag:null};
+function newEx1(){if(s1.n<PRE.length){const p=PRE[s1.n];s1.A=[...p[0]];s1.B=[...p[1]]}
+ else for(let t=0;t<800;t++){const a=pick(AS),b=ri(-4,4),xa=ri(-5,5),xb=ri(-5,5);if(xa===xb)continue;const ya=a.v*xa+b,yb=a.v*xb+b;if(!Number.isInteger(ya)||!Number.isInteger(yb)||Math.abs(ya)>7||Math.abs(yb)>7)continue;s1.A=[xa,ya+0];s1.B=[xb,yb+0];break}
+ s1.n++;s1.st=1;s1.showG=false;s1.in={u:'',w:'',a:'',b:''}}
+function calc1(){const [xa,ya]=s1.A,[xb,yb]=s1.B,dx=xb-xa,dy=yb-ya;if(!dx)return {xa,ya,xb,yb,dx,dy};const a=Fr(dy,dx),prod=mul(a,I(xa)),b=sub(I(ya),prod);return {xa,ya,xb,yb,dx,dy,a,prod,b}}
+function draw1(){const c=calc1(),{xa,ya,xb,yb}=c,ex=s1.mode==='ex';
+ const hide=!ex&&!s1.showG&&s1.st<4;g1.style.display=hide?'none':'';const ph=$('#g1ph');ph.hidden=!hide;
+ if(hide){ph.innerHTML=`<div><b>${T('Sans dessin !','No drawing!')}</b>${T('Trouve f seulement par le calcul.<br>Le repère apparaîtra quand tu auras réussi.','Find f by calculation only.<br>The graph will appear once you get it right.')}</div>`;return}
+ let s=grid();
+ const legs=ex||s1.st>=2,line=ex||s1.st>=3;
+ if(line&&c.dx)s+=lineFn(c.a.v,c.b.v,'ln');
+ if(legs){if(c.dx)s+=arrow(xa,ya,xb,ya,'lx');if(c.dy)s+=arrow(xb,ya,xb,yb,'ly');
+  if(c.dx)s+=`<text class="lt gx" x="${X((xa+xb)/2)-6}" y="${Y(ya)+(c.dy>0?22:-10)}">${num(c.dx)}</text>`;
+  if(c.dy)s+=`<text class="lt gy" x="${X(xb)+(c.dx>=0?9:-9)}" y="${Y((ya+yb)/2)+5}" style="text-anchor:${c.dx>=0?'start':'end'}">${num(c.dy)}</text>`;
+  s+=arrow(xa,ya,xb,yb,'vc')}
+ if(!ex&&s1.st>=4)s+=fnLabel('f',c.a.v,c.b.v);
+ s+=pt(xa,ya,`A(${num(xa)} ; ${num(ya)})`,'pa')+pt(xb,yb,`B(${num(xb)} ; ${num(yb)})`,'pb');
+ if(ex)s+=`<circle class="hit" data-p="A" cx="${X(xa)}" cy="${Y(ya)}" r="18"/><circle class="hit" data-p="B" cx="${X(xb)}" cy="${Y(yb)}" r="18"/>`;
+ g1.innerHTML=s}
+function steps1(){const c=calc1();
+ let h=`<ol class="steps"><li>${T(`Les ${V('coord')} :`,`The ${V('coord')}:`)}<div class="m">A(${num(c.xa)} ; ${num(c.ya)}) &nbsp; B(${num(c.xb)} ; ${num(c.yb)})</div></li>`;
+ h+=`<li>${T(`Le ${V('vecteur')} <span class="vec">AB</span> : arrivée ${V('moins')} départ.`,`${V('vecteur')} <span class="vec">AB</span>: end ${V('moins')} start.`)}<div class="m cvrow"><span class="vec">AB</span>${cv(`x<sub>B</sub> − x<sub>A</sub>`,`y<sub>B</sub> − y<sub>A</sub>`)} = ${cv(`${num(c.xb)} − ${P(c.xa)}`,`${num(c.yb)} − ${P(c.ya)}`)} = ${cv(`<span class="gx">${num(c.dx)}</span>`,`<span class="gy">${num(c.dy)}</span>`)}</div></li>`;
+ if(!c.dx)return h+`</ol><p class="warn">${T(`Le haut du vecteur vaut 0 : on ne peut pas ${V('diviser')} par 0. La droite est verticale : ce n'est pas une ${V('fonction')}. Déplace un point.`,`The top of the vector is 0: you cannot ${V('diviser')} by 0. The line is vertical, so it is not a ${V('fonction')}. Move a point.`)}</p>`;
+ h+=`<li>${T(`a = le bas ÷ le haut du vecteur`,`a = bottom ÷ top of the vector`)}<div class="m">a = <span class="fx"><span class="gy">${num(c.dy)}</span><span class="gx">${num(c.dx)}</span></span> = <b>${fx(c.a)}</b></div></li>`;
+ h+=`<li>${T(`b : on ${V('remplacer','remplace')} x et y par A dans y = ax + b.`,`b: ${V('remplacer')} x and y with A in y = ax + b.`)}<div class="m">${num(c.ya)} = ${Pf(c.a)} × ${P(c.xa)} + b<br>${num(c.ya)} = ${fx(c.prod)} + b<br>b = ${num(c.ya)} − ${Pf(c.prod)} = <b>${fx(c.b)}</b></div></li>`;
+ return h+`<li><div class="m">${fnStr('f',c.a,c.b)}</div></li></ol>`}
+function render1(){$$('#mode1 .tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===s1.mode));
+ if(s1.mode==='ex'){$('#p1').innerHTML=`<p class="small" style="font-size:15px">${T('Fais glisser A et B : les calculs changent tout seuls.','Drag A and B: the working updates by itself.')}</p>`+steps1();draw1();return}
+ const c=calc1(),st=s1.st,cls=k=>st>k?'done':st===k?'now':'lock',dis=k=>st===k?'':'disabled',iv=k=>esc(s1.in[k]);
+ let h=head(s1.n,s1.won)+`<p class="task">${T('Calcule la fonction f dont la droite passe par','Work out the function f whose line goes through')} <b style="color:var(--red)">A(${num(c.xa)} ; ${num(c.ya)})</b> ${T('et','and')} <b style="color:var(--pen)">B(${num(c.xb)} ; ${num(c.yb)})</b>.</p>`;
+ h+=`<div class="stp ${cls(1)}"><h4>1. ${T('Le vecteur','Vector')} <span class="vec">AB</span></h4><div class="cvrow"><span class="vec">AB</span>${cv(`<input class="n" data-f="u" data-s="1" inputmode="decimal" aria-label="x" value="${iv('u')}" ${dis(1)}>`,`<input class="n" data-f="w" data-s="1" inputmode="decimal" aria-label="y" value="${iv('w')}" ${dis(1)}>`)}
+  <button class="btn" data-ck="1">${T('Vérifier','Check')}</button><button class="btn alt q" data-help="1" aria-label="${T('Aide','Help')}">?</button></div></div>`;
+ h+=`<div class="stp ${cls(2)}"><h4>2. ${T('Le','The')} ${V('coefdir')} a</h4><div class="row"><label class="inp">a = <input class="n" data-f="a" data-s="2" value="${iv('a')}" ${dis(2)}></label><button class="btn" data-ck="2">${T('Vérifier','Check')}</button><button class="btn alt q" data-help="2" aria-label="${T('Aide','Help')}">?</button></div>${st===2?`<p class="small">${T('Une fraction s\'écrit -2/3.','Type a fraction as -2/3.')}</p>`:''}</div>`;
+ h+=`<div class="stp ${cls(3)}"><h4>3. ${T('L\'','The ')}${V('ordorig')} b</h4><div class="row"><label class="inp">b = <input class="n" data-f="b" data-s="3" value="${iv('b')}" ${dis(3)}></label><button class="btn" data-ck="3">${T('Vérifier','Check')}</button><button class="btn alt q" data-help="3" aria-label="${T('Aide','Help')}">?</button></div></div>`;
+ if(st>=4)h+=`<div class="ok"><b>${T('Bravo !','Well done!')}</b> ${fnStr('f',c.a,c.b)}</div>`;
+ h+=`<div class="row"><button class="btn ${st>=4?'':'alt'}" id="next1">${T('Exercice suivant','Next exercise')} ▶</button>${st<4?`<button class="btn alt" id="tg1">${s1.showG?T('Cacher le repère','Hide the graph'):T('Montrer le repère (aide)','Show the graph (help)')}</button>`:''}</div>`;
+ h+=`<details class="how"><summary>${T('Comment faire ? (et y a-t-il plus simple ?)','How do I do it? (and is there an easier way?)')}</summary>${steps1()}<p>${T('Raccourci : si un point a pour abscisse 0, son ordonnée est directement b.','Shortcut: if a point has x = 0, its y-coordinate is b straight away.')}</p></details>`;
+ $('#p1').innerHTML=h;draw1();const f=$(`#p1 input[data-s="${st}"]`);if(f&&!f.value)f.focus({preventScroll:true})}
+function subQ(e,s,ans,top){const extra=s<0?`<br><span class="small">${T('Attention : moins un nombre négatif, c\'est plus !','Careful: minus a negative number is plus!')}</span>`:'';
+ ask(`${T('Calcule','Work out')} : ${num(e)} − ${P(s)} = ?${extra}`,fracOpts(I(ans),[I(e+s),I(s-e),I(-e-s)]).map(o=>o.ok?{...o,fb:T(`Oui ! Écris ${num(ans)} en ${top?'haut':'bas'} du vecteur.`,`Yes! Write ${num(ans)} at the ${top?'top':'bottom'} of the vector.`)}:o))}
+function help1(k){const c=calc1();
+ if(k===1){const u=parse(s1.in.u);if(!near(u,c.dx))subQ(c.xb,c.xa,c.dx,1);else subQ(c.yb,c.ya,c.dy,0)}
+ else if(k===2)ask(`a = <span class="fx"><span>${num(c.dy)}</span><span>${num(c.dx)}</span></span> = ?`,fracOpts(c.a,[neg(c.a),c.dy?Fr(c.dx,c.dy):null,I(c.dy-c.dx)]))
+ else ask(`${num(c.ya)} = ${Pf(c.a)} × ${P(c.xa)} + b<br>${T('Combien fait','What is')} ${Pf(c.a)} × ${P(c.xa)} ?`,fracOpts(c.prod,[neg(c.prod),add(c.a,I(c.xa))]).map(o=>o.ok?{...o,fb:T(`Oui ! Donc ${num(c.ya)} = ${fx(c.prod)} + b. Il reste à trouver b.`,`Yes! So ${num(c.ya)} = ${fx(c.prod)} + b. Now find b.`)}:o))}
+function check1(k){const c=calc1();
+ if(k===1){const u=parse(s1.in.u),w=parse(s1.in.w);
+  if(near(u,c.dx)&&near(w,c.dy)){s1.st=2;return render1()}
+  if(near(u,-c.dx)&&near(w,-c.dy))return ask(T(`Le vecteur <span class="vec">AB</span> part de A et arrive en B. On calcule…`,`Vector <span class="vec">AB</span> starts at A and ends at B. We calculate…`),[{t:T('x<sub>B</sub> − x<sub>A</sub> (arrivée − départ)','x<sub>B</sub> − x<sub>A</sub> (end − start)'),ok:1,fb:T('Oui : B − A. Recommence le calcul !','Yes: B − A. Redo the calculation!')},{t:T('x<sub>A</sub> − x<sub>B</sub> (départ − arrivée)','x<sub>A</sub> − x<sub>B</sub> (start − end)'),fb:T('Non : on part de A, on arrive en B.','No: we start at A and end at B.')}]);
+  if(near(u,c.dy)&&near(w,c.dx)&&c.dx!==c.dy)return ask(T('Dans un vecteur écrit en colonne, que met-on en haut ?','In a column vector, what goes on top?'),[{t:T('le x (le déplacement horizontal)','x (the horizontal move)'),ok:1},{t:T('le y (le déplacement vertical)','y (the vertical move)')}]);
+  return near(u,c.dx)?subQ(c.yb,c.ya,c.dy,0):subQ(c.xb,c.xa,c.dx,1)}
+ if(k===2){const a=parse(s1.in.a);
+  if(near(a,c.a.v)){s1.st=3;return render1()}
+  if(c.dy&&near(a,c.dx/c.dy))return ask(T('Pour trouver a, on fait…','To find a, we do…'),[{t:T('le bas ÷ le haut (y ÷ x)','bottom ÷ top (y ÷ x)'),ok:1},{t:T('le haut ÷ le bas (x ÷ y)','top ÷ bottom (x ÷ y)')}]);
+  if(near(a,-c.a.v))return ask(`${num(c.dy)} ÷ ${P(c.dx)} ${T('est…','is…')}`,[{t:T(c.a.v>0?V('positif'):V('negatif'),c.a.v>0?V('positif'):V('negatif')),ok:1,fb:T('Oui ! Même signe → positif. Signes différents → négatif.','Yes! Same signs → positive. Different signs → negative.')},{t:T(c.a.v>0?V('negatif'):V('positif'),c.a.v>0?V('negatif'):V('positif')),fb:T('Regarde les signes : même signe → positif, signes différents → négatif.','Look at the signs: same → positive, different → negative.')}]);
+  return help1(2)}
+ const b=parse(s1.in.b);
+ if(near(b,c.b.v)){s1.st=4;s1.won++;return render1()}
+ if(c.prod.n&&near(b,c.ya+c.prod.v))return ask(`${num(c.ya)} = ${fx(c.prod)} + b<br>${T('Pour trouver b, on…','To find b, we…')}`,[{t:T(`enlève ${fx(c.prod)} : b = ${num(c.ya)} − ${Pf(c.prod)}`,`subtract ${fx(c.prod)}: b = ${num(c.ya)} − ${Pf(c.prod)}`),ok:1},{t:T(`ajoute ${fx(c.prod)} : b = ${num(c.ya)} + ${Pf(c.prod)}`,`add ${fx(c.prod)}: b = ${num(c.ya)} + ${Pf(c.prod)}`),fb:T('Non : pour faire passer un nombre de l\'autre côté, on fait l\'opération contraire.','No: to move a number to the other side, do the opposite operation.')}]);
+ if(c.prod.n&&near(b,c.ya))return ask(T(`Tu as oublié a × x. Dans y = ax + b, on remplace x par ${num(c.xa)}. Combien fait ${Pf(c.a)} × ${P(c.xa)} ?`,`You forgot a × x. In y = ax + b, x becomes ${num(c.xa)}. What is ${Pf(c.a)} × ${P(c.xa)}?`),fracOpts(c.prod,[neg(c.prod),I(0)]));
+ return ask(`${num(c.ya)} = ${fx(c.prod)} + b<br>b = ?`,fracOpts(c.b,[add(I(c.ya),c.prod),neg(c.b)]))}
+$('#mode1').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;s1.mode=b.dataset.m;if(s1.mode==='pr'){s1.n--;newEx1()}render1()});
+$('#p1').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.ck)check1(+t.dataset.ck);else if(t.dataset.help)help1(+t.dataset.help);else if(t.id==='next1'){newEx1();render1()}else if(t.id==='tg1'){s1.showG=!s1.showG;render1()}});
+$('#p1').addEventListener('input',e=>{const f=e.target.dataset.f;if(f)s1.in[f]=e.target.value});
+$('#p1').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.s){e.preventDefault();check1(+e.target.dataset.s)}});
+g1.addEventListener('pointerdown',e=>{const h=e.target.closest('.hit');if(!h)return;s1.drag=h.dataset.p;try{g1.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+g1.addEventListener('pointermove',e=>{if(!s1.drag)return;let [x,y]=toM(g1,e);x=clamp(Math.round(x),-XM+1,XM-1);y=clamp(Math.round(y),-YM+1,YM-1);const o=s1.drag==='A'?s1.B:s1.A,cur=s1[s1.drag];if((x===o[0]&&y===o[1])||(x===cur[0]&&y===cur[1]))return;s1[s1.drag]=[x,y];render1()});
+['pointerup','pointercancel'].forEach(ev=>g1.addEventListener(ev,()=>{s1.drag=null}));
+
+/* ---------- Method 2 ---------- */
+const g2=$('#g2');initG(g2);
+const W2=[['f',I(3),I(-2),[0,1,2]],['g',I(-4),I(0),[-1,0,1]],['h',Fr(1,2),Fr(11,2),[-3,-1,1]],['k',Fr(-2,3),I(-3),[-3,0,3]]];
+const s2={n:0,won:0,F:null,v:[],phase:'calc',placed:[]};
+function newEx2(){if(s2.n<W2.length){const w=W2[s2.n];s2.F={nm:w[0],a:w[1],b:w[2],xs:w[3]}}
+ else for(let t=0;t<800;t++){const a=pick(AS),b=I(ri(-4,4)),c=[];for(let x=-5;x<=5;x++){const y=a.v*x+b.v;if(Number.isInteger(y)&&Math.abs(y)<=7)c.push(x)}if(c.length<3)continue;s2.F={nm:'f',a,b,xs:shuffle(c).slice(0,3).sort((p,q)=>p-q)};break}
+ s2.n++;s2.v=['','',''];s2.phase='calc';s2.placed=[]}
+const y2=i=>s2.F.a.v*s2.F.xs[i]+s2.F.b.v,ok2=i=>near(parse(s2.v[i]),y2(i));
+function draw2(){const F=s2.F;let s=grid();
+ if(s2.phase==='done')s+=lineFn(F.a.v,F.b.v,'ln')+fnLabel(F.nm,F.a.v,F.b.v);
+ s2.placed.forEach(i=>{s+=pt(F.xs[i],y2(i),`(${num(F.xs[i])} ; ${num(y2(i))})`,'pb')});
+ if(s2.phase==='place')s+=clickRect();
+ g2.innerHTML=s}
+function render2(){const F=s2.F,calc=s2.phase==='calc';
+ let h=head(s2.n,s2.won)+`<div>${fnStr(F.nm,F.a,F.b)}</div>`;
+ h+=`<div class="stp ${calc?'now':'done'}"><h4>1. ${T('Complète le','Fill in the')} ${V('tableau')}</h4><table class="tv"><tr><th>x</th>${F.xs.map(x=>`<td>${num(x)}</td>`).join('')}</tr><tr><th>${F.nm}(x)</th>${F.xs.map((x,i)=>`<td><input class="n${!calc||ok2(i)&&s2.v[i]!==''&&s2.chk?' good':''}" data-i="${i}" inputmode="decimal" value="${esc(s2.v[i])}" aria-label="${F.nm}(${num(x)})" ${calc?'':'disabled'}></td>`).join('')}</tr></table>
+  <div class="row"><button class="btn" id="ck2" ${calc?'':'disabled'}>${T('Vérifier','Check')}</button><button class="btn alt q" id="help2" aria-label="${T('Aide','Help')}" ${calc?'':'disabled'}>?</button></div></div>`;
+ h+=`<div class="stp ${s2.phase==='place'?'now':s2.phase==='done'?'done':'lock'}"><h4>2. ${T('Clique sur le repère pour','Click the grid to')} ${V('placer')} ${T('les 3 points','the 3 points')}</h4>${s2.phase==='place'?`<p class="small">${T(`Points placés : ${s2.placed.length} / 3`,`Points plotted: ${s2.placed.length} / 3`)}</p>`:''}</div>`;
+ if(s2.phase==='done')h+=`<div class="ok"><b>${T('Bravo !','Well done!')}</b> ${T(`Les 3 points sont ${V('aligne')} : voici la droite 𝒞${F.nm}.`,`The 3 points are ${V('aligne')}: here is the line 𝒞${F.nm}.`)}</div>`;
+ h+=`<div class="row"><button class="btn ${s2.phase==='done'?'':'alt'}" id="next2">${T('Exercice suivant','Next exercise')} ▶</button></div>`;
+ $('#p2').innerHTML=h;draw2()}
+function q2(i){const F=s2.F,x=F.xs[i],ax=mul(F.a,I(x));
+ ask(`${F.nm}(${num(x)}) = ${fx(F.a)} × ${P(x)}${sgn(F.b)}<br>${T('Commence par','Start with')} ${fx(F.a)} × ${P(x)} = ?`,fracOpts(ax,[neg(ax),add(F.a,I(x))]).map(o=>o.ok?{...o,fb:T(`Oui ! Ensuite : ${fx(ax)}${sgn(F.b)}.`,`Yes! Then: ${fx(ax)}${sgn(F.b)}.`)}:o))}
+function check2(){const F=s2.F;s2.chk=1;$$('#p2 input[data-i]').forEach(inp=>{const i=+inp.dataset.i;inp.classList.toggle('good',ok2(i));inp.classList.toggle('bad',!ok2(i))});
+ const i=F.xs.findIndex((_,j)=>!ok2(j));if(i<0){s2.phase='place';return render2()}
+ const x=F.xs[i],u=parse(s2.v[i]),ax=mul(F.a,I(x)),bA=Fr(Math.abs(F.b.n),F.b.d);
+ if(isNaN(u))return q2(i);
+ if(F.b.n&&near(u,ax.v))return ask(T(`Pour ${F.nm}(${num(x)}), tu as calculé ${fx(F.a)} × ${P(x)} = ${fx(ax)}. Ensuite…`,`For ${F.nm}(${num(x)}) you worked out ${fx(F.a)} × ${P(x)} = ${fx(ax)}. Next…`),[{t:T(`il faut encore ${F.b.n>0?'ajouter':'enlever'} ${fx(bA)}`,`you still need to ${F.b.n>0?'add':'subtract'} ${fx(bA)}`),ok:1},{t:T('c\'est fini','that\'s it')}]);
+ if(ax.n&&near(u,-ax.v+F.b.v))return ask(`${fx(F.a)} × ${P(x)} = ?<br><span class="small">${T('moins × moins = plus ; plus × moins = moins','minus × minus = plus; plus × minus = minus')}</span>`,fracOpts(ax,[neg(ax)]));
+ if(F.b.n&&near(u,ax.v-F.b.v))return ask(T(`Dans ${fnStr(F.nm,F.a,F.b)}, le nombre seul (b) vaut…`,`In ${fnStr(F.nm,F.a,F.b)}, the number on its own (b) is…`),fracOpts(F.b,[neg(F.b)]));
+ q2(i)}
+$('#p2').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){s2.v[+i]=e.target.value;e.target.classList.remove('good','bad')}});
+$('#p2').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.i!=null){e.preventDefault();check2()}});
+$('#p2').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='ck2')check2();else if(t.id==='help2'){const i=s2.F.xs.findIndex((_,j)=>!ok2(j));q2(i<0?0:i)}else if(t.id==='next2'){newEx2();s2.chk=0;render2()}});
+g2.addEventListener('click',e=>{if(s2.phase!=='place')return;const F=s2.F;let [x,y]=toM(g2,e);x=Math.round(x)+0;y=Math.round(y)+0;
+ const i=F.xs.findIndex((xx,j)=>xx===x&&near(y2(j),y));
+ if(i>=0){if(!s2.placed.includes(i))s2.placed.push(i);if(s2.placed.length===3){s2.phase='done';s2.won++}return render2()}
+ const sw=F.xs.findIndex((xx,j)=>near(y2(j),x)&&xx===y&&!s2.placed.includes(j));
+ if(sw>=0)return ask(T(`Pour le point (${num(F.xs[sw])} ; ${num(y2(sw))}), le premier nombre (x) se lit sur…`,`For the point (${num(F.xs[sw])} ; ${num(y2(sw))}), the first number (x) goes on…`),[{t:T(`l'${V('axe_abs')} (horizontal)`,`the ${V('axe_abs')} (horizontal)`),ok:1},{t:T(`l'${V('axe_ord')} (vertical)`,`the ${V('axe_ord')} (vertical)`)}]);
+ ask(T(`Le point (${num(x)} ; ${num(y)}) n'est pas dans ton tableau. Pour placer (x ; y), on part de O et…`,`The point (${num(x)} ; ${num(y)}) is not in your table. To plot (x ; y), start at O and…`),[{t:T('on avance de x (horizontal), puis on monte ou on descend de y','move x across (horizontal), then y up or down'),ok:1,fb:T('Oui ! Regarde ton tableau et réessaie.','Yes! Look at your table and try again.')},{t:T('on monte de x, puis on avance de y','go up x, then across y')}])});
+
+/* ---------- Method 3 ---------- */
+const g3=$('#g3');initG(g3);
+const W3=[['l',I(-3),I(2)],['m',I(4),I(0)],['n',Fr(-1,2),I(-6)],['p',I(-1),I(6)]];
+const s3={mode:'pr',n:0,won:0,F:null,ia:'',ib:'',phase:0,clicks:[],step:0,run:1};
+function newEx3(){if(s3.n<W3.length){const w=W3[s3.n];s3.F={nm:w[0],a:w[1],b:w[2]}}
+ else for(let t=0;t<500;t++){const a=pick(AS.filter(f=>f.d<=2)),b=ri(-5,5);if(Math.abs(b+a.v*2)>7)continue;s3.F={nm:'f',a,b:I(b)};break}
+ s3.n++;s3.ia='';s3.ib='';s3.phase=0;s3.clicks=[];s3.step=0;s3.run=s3.F.a.d===1?1:2}
+function draw3(){const F=s3.F,a=F.a.v,b=F.b.v;let s=grid();
+ if(s3.mode==='demo'){const st=s3.step,r=s3.run;
+  if(st>=4)s+=lineFn(a,b,'ln')+fnLabel(F.nm,a,b);
+  if(st>=2)s+=arrow(0,b,r,b,'lx')+`<text class="lt gx" x="${X(r/2)}" y="${Y(b)+(a<0?-10:22)}" style="text-anchor:middle">+${r}</text>`;
+  if(st>=3)s+=arrow(r,b,r,b+a*r,'ly')+`<text class="lt gy" x="${X(r)+10}" y="${Y(b+a*r/2)+5}">${a>0?'+':''}${num(a*r)}</text>`+pt(r,b+a*r,`(${num(r)} ; ${num(b+a*r)})`,'pb',a<0?'b':'');
+  if(st>=1)s+=pt(0,b,`(0 ; ${num(b)})`,'pa','l');
+ }else{if(s3.phase>=3)s+=lineFn(a,b,'ln')+fnLabel(F.nm,a,b);
+  s3.clicks.forEach(([x,y],i)=>{s+=pt(x,y,`(${num(x)} ; ${num(y)})`,i?'pb':'pa',i?(a<0?'b':''):'l')});
+  if(s3.phase===1||s3.phase===2)s+=clickRect()}
+ g3.innerHTML=s}
+function render3(){$$('#mode3 .tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===s3.mode));const F=s3.F,a=F.a.v,b=F.b.v;let h=head(s3.n,s3.won)+`<div>${fnStr(F.nm,F.a,F.b)}</div>`;
+ if(s3.mode==='demo'){const r=s3.run,n=Math.abs(a*r);
+  const st=[T(`a = ${fx(F.a)} (le nombre devant x) ; b = ${fx(F.b)} (le nombre seul)`,`a = ${fx(F.a)} (the number in front of x); b = ${fx(F.b)} (the number on its own)`),
+   T(`${V('placer','Place')} (0 ; ${num(b)}) sur l'${V('axe_ord')}.`,`${V('placer',null,'Plot')} (0 ; ${num(b)}) on the ${V('axe_ord')}.`),
+   T(`${r} ${V('carreau',r>1?'carreaux':'carreau')} ${V('droite_dir')}.`,`${r} ${V('carreau',null,r>1?'squares':'square')} ${V('droite_dir')}.`),
+   a>0?T(`${V('monter','Monte')} de ${num(n)}.`,`${V('monter',null,'Go up')} ${num(n)}.`):T(`${V('descendre','Descends')} de ${num(n)}.`,`${V('descendre',null,'Go down')} ${num(n)}.`),
+   T(`${V('relier','Relie')} les deux points.`,`${V('relier',null,'Connect')} the two points.`)];
+  h+=`<ol class="steps" style="margin-top:10px">${st.map((t,i)=>`<li class="${i===s3.step?'now':i>s3.step?'dim':''}">${t}</li>`).join('')}</ol>`;
+  if(F.a.d!==1)h+=`<p class="small">${T('a n\'est pas entier : on fait 2 carreaux à droite pour éviter les demi-carreaux.','a is not a whole number: go 2 squares right to avoid half squares.')}</p>`;
+  h+=`<div class="row"><button class="btn alt" id="prev3">◀</button><button class="btn" id="nextst3">${T('Étape suivante','Next step')} ▶</button><button class="btn alt" id="try3">${T('À toi !','Your turn!')}</button></div>`}
+ else{const cls=k=>s3.phase>k?'done':s3.phase===k?'now':'lock',r0=s3.phase===0?'':'disabled';
+  h+=`<div class="stp ${cls(0)}"><h4>1. ${T('Lis a et b','Read a and b')}</h4><div class="row"><label class="inp">a = <input class="n" id="ia3" value="${esc(s3.ia)}" ${r0}></label><label class="inp">b = <input class="n" id="ib3" value="${esc(s3.ib)}" ${r0}></label><button class="btn" id="ck3" ${r0}>${T('Vérifier','Check')}</button></div></div>`;
+  h+=`<div class="stp ${cls(1)}"><h4>2. ${T('Clique sur l\'','Click the ')}${V('ordorig')}</h4></div>`;
+  h+=`<div class="stp ${cls(2)}"><h4>3. ${T(`Clique sur un 2ᵉ point (${F.a.d===1?'1 carreau':'2 carreaux'} à droite, puis…)`,`Click a 2nd point (${F.a.d===1?'1 square':'2 squares'} right, then…)`)}</h4></div>`;
+  if(s3.phase>=3)h+=`<div class="ok"><b>${T('Bravo !','Well done!')}</b> ${T(`On ${V('relier','relie')} les deux points : voici 𝒞${F.nm}.`,`${V('relier',null,'Connect')} the two points: here is 𝒞${F.nm}.`)}</div>`;
+  h+=`<div class="row"><button class="btn ${s3.phase>=3?'':'alt'}" id="next3">${T('Exercice suivant','Next exercise')} ▶</button></div>`}
+ $('#p3').innerHTML=h;draw3()}
+function check3(){const F=s3.F,pa=parse(s3.ia),pb=parse(s3.ib),okA=near(pa,F.a.v),okB=near(pb,F.b.v)||(F.b.n===0&&s3.ib.trim()==='0');
+ if(okA&&okB){s3.phase=1;return render3()}
+ const fs=fnStr(F.nm,F.a,F.b);
+ if(F.a.v!==F.b.v&&near(pa,F.b.v)&&near(pb,F.a.v))return ask(T(`Dans ${fs}, le ${V('coefdir')} a, c'est…`,`In ${fs}, the ${V('coefdir')} a is…`),[{t:T('le nombre devant x','the number in front of x'),ok:1},{t:T('le nombre seul','the number on its own')}]);
+ if(!okA){if(F.a.d===1&&Math.abs(F.a.n)===1)return ask(T(`${F.a.n<0?'−x':'x'}, c'est la même chose que…`,`${F.a.n<0?'−x':'x'} is the same as…`),[{t:`${num(F.a.n)} × x`,ok:1},{t:`${num(-F.a.n)} × x`},{t:'0 × x'}]);
+  if(near(pa,-F.a.v))return ask(T(`Le signe devant x fait partie de a. Dans ${fs}, a = ?`,`The sign in front of x is part of a. In ${fs}, a = ?`),fracOpts(F.a,[neg(F.a)]));
+  return ask(T(`Dans ${fs}, quel est le nombre devant x ?`,`In ${fs}, which number is in front of x?`),fracOpts(F.a,[F.b,neg(F.a)]))}
+ if(F.b.n===0)return ask(T(`Dans ${fs}, il n'y a pas de nombre seul. Donc b = ?`,`In ${fs} there is no number on its own. So b = ?`),fracOpts(I(0),[F.a,I(1)]));
+ if(near(pb,-F.b.v))return ask(T(`Le signe fait partie de b. Dans ${fs}, b = ?`,`The sign is part of b. In ${fs}, b = ?`),fracOpts(F.b,[neg(F.b)]));
+ ask(T(`Dans ${fs}, quel est le nombre seul (sans x) ?`,`In ${fs}, which number has no x?`),fracOpts(F.b,[F.a,neg(F.b)]))}
+$('#mode3').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;s3.mode=b.dataset.m;s3.step=0;render3()});
+$('#p3').addEventListener('input',e=>{if(e.target.id==='ia3')s3.ia=e.target.value;if(e.target.id==='ib3')s3.ib=e.target.value});
+$('#p3').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='ia3'||e.target.id==='ib3')){e.preventDefault();check3()}});
+$('#p3').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='ck3')check3();else if(t.id==='next3'){newEx3();render3()}
+ else if(t.id==='nextst3'){s3.step=Math.min(4,s3.step+1);render3()}else if(t.id==='prev3'){s3.step=Math.max(0,s3.step-1);render3()}
+ else if(t.id==='try3'){s3.mode='pr';s3.phase=0;s3.clicks=[];render3()}});
+g3.addEventListener('click',e=>{if(s3.mode!=='pr'||(s3.phase!==1&&s3.phase!==2))return;const F=s3.F,a=F.a.v,b=F.b.v;let [x,y]=toM(g3,e);
+ x=Math.round(x)+0;y=(F.a.d===1?Math.round(y):Math.round(y*2)/2)+0;
+ if(s3.phase===1){if(x===0&&near(y,b)){s3.clicks=[[0,b]];s3.phase=2;return render3()}
+  if(b&&y===0&&x===b)return ask(T(`b se place sur quel axe ?`,`Which axis does b go on?`),[{t:T(`l'${V('axe_ord')} (vertical)`,`the ${V('axe_ord')} (vertical)`),ok:1},{t:T(`l'${V('axe_abs')} (horizontal)`,`the ${V('axe_abs')} (horizontal)`)}]);
+  if(x===0&&b&&near(y,-b))return ask(T(`Attention au signe ! b = ?`,`Watch the sign! b = ?`),fracOpts(F.b,[neg(F.b)]));
+  if(x===0&&near(y,a)&&a!==b)return ask(T(`Sur l'axe des ordonnées, on place…`,`On the y-axis, we plot…`),[{t:T(`b, le nombre seul (${fx(F.b)})`,`b, the number on its own (${fx(F.b)})`),ok:1},{t:T(`a, le nombre devant x (${fx(F.a)})`,`a, the number in front of x (${fx(F.a)})`)}]);
+  if(x!==0)return ask(T(`L'${V('ordorig')} est sur l'axe des ordonnées. Son abscisse x vaut…`,`The ${V('ordorig')} is on the y-axis. Its x-coordinate is…`),fracOpts(I(0),[F.b,I(1)]));
+  return ask(T(`Le point de départ est (0 ; b). Ici b = ?`,`The starting point is (0 ; b). Here b = ?`),fracOpts(F.b,[neg(F.b),F.a]))}
+ if(x!==0&&near(y,a*x+b)){s3.clicks.push([x,y]);s3.phase=3;s3.won++;return render3()}
+ const up=a>0,r=F.a.d===1?1:2;
+ if(x!==0&&near(y,b-a*x))return ask(T(`a = ${fx(F.a)} est ${up?V('positif'):V('negatif')}. Après le pas vers la droite, on…`,`a = ${fx(F.a)} is ${up?V('positif'):V('negatif')}. After moving right, we…`),[{t:V('monter','monte','go up'),ok:up},{t:V('descendre','descend','go down'),ok:!up}].map(o=>o.ok?{...o,fb:T('Oui ! a positif → on monte ; a négatif → on descend.','Yes! a positive → go up; a negative → go down.')}:o));
+ if(b&&x!==0&&near(y,a*x))return ask(T(`D'où part-on pour le 2ᵉ point ?`,`Where do we start for the 2nd point?`),[{t:T(`de (0 ; ${num(b)}), le point que tu viens de placer`,`from (0 ; ${num(b)}), the point you just plotted`),ok:1},{t:T('de l\'origine O (0 ; 0)','from the origin O (0 ; 0)')}]);
+ if(F.a.d===1&&near(x,a)&&near(y,b+1)&&a!==1)return ask(T(`Depuis (0 ; ${num(b)}), on avance d'abord de combien de carreaux vers la droite ?`,`From (0 ; ${num(b)}), how many squares do we move right first?`),fracOpts(I(1),[F.a]));
+ ask(T(`Depuis (0 ; ${num(b)}) : ${r} ${r>1?'carreaux':'carreau'} à droite, puis on ${up?'monte':'descend'} de combien ?`,`From (0 ; ${num(b)}): ${r} ${r>1?'squares':'square'} right, then ${up?'up':'down'} by how much?`),fracOpts(I(Math.abs(a*r)),[I(Math.abs(a*r)+1),I(r)]))});
+
+/* ---------- vocabulary & language ---------- */
+function renderVoc(){$('#vgrid').innerHTML=Object.values(D).map(([f,e])=>`<button class="vc2" data-fr="${esc(f)}"><span class="vf">${esc(f)}</span><span class="ve">${esc(e)}</span></button>`).join('')}
+$$('.g').forEach(el=>{el.tabIndex=0;el.dataset.fr=el.textContent});
+document.addEventListener('click',e=>{const el=e.target.closest('.v,.g,.vc2');$$('.v.on,.g.on').forEach(x=>{if(x!==el)x.classList.remove('on')});if(!el)return;if(el.closest('#popt'))return;if(!el.classList.contains('vc2'))el.classList.toggle('on');say(el.dataset.fr||el.textContent)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('.v,.g'))say(e.target.dataset.fr)});
+function setLang(l){lang=l;document.body.dataset.lang=l;document.documentElement.lang=l;try{localStorage.setItem('lang-fn',l)}catch(e){}
+ $$('.lg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));fillV();render1();render2();render3();renderVoc()}
+$$('.lg button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
+newEx1();newEx2();newEx3();setLang(lang);
+}
+</script>
+</body>
+</html>
